@@ -1,0 +1,349 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>CECS 217 Ch 12–13 Quiz</title>
+<meta name="claude:search" content="An interactive multiple-choice practice exam for Computer Organisation and Architecture covering instruction sets, operand types, types of operations, addressing modes, effective address calculation and instruction formats. Questions are split into Chapter 12 and Chapter 13 concepts, each with its own problems section, with likely exam questions starred. Works like a printed university answer sheet with practice and exam modes and per-section scores.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Spectral:wght@500;600&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE: calm, exam-hall precise
+   IDEA: a university answer sheet with a marking key
+   PICTURE: the live question sheet itself, with a score ledger on top
+   COLOUR/TYPE: white paper, ink, ultramarine for marks, amber stars; Spectral + Inter
+   LAYOUT: one reading column, sticky section tabs, ledger above */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0d0e18);--ink:light-dark(#14110f,#ecebf3);--mute:light-dark(#5d5f6b,#a3a5b8);--line:light-dark(#e3e4ea,#262838);--card:light-dark(#fafafc,#141627);--blue:light-dark(#1d2bd8,#8c96ff);--blueBg:light-dark(#eef0ff,#1b1f45);--ok:light-dark(#127a3e,#5fd394);--okBg:light-dark(#e8f6ee,#10301f);--bad:light-dark(#b3261e,#ff8a80);--badBg:light-dark(#fdecea,#3a1513);--star:light-dark(#b26a00,#ffc65c);--starBg:light-dark(#fff4dd,#33270d)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2{font-family:Spectral,Georgia,serif;font-weight:600;line-height:1.08;text-wrap:balance;margin:0}
+.wrap{max-width:860px;margin:0 auto;padding:0 max(4vw,16px)}
+button{font:inherit;color:inherit;cursor:pointer}
+button:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+.head{padding:clamp(28px,5vw,56px) 0 20px;border-bottom:1px solid var(--line)}
+.head h1{font-size:clamp(32px,5.4vw,48px)}
+.head p{color:var(--mute);margin:10px 0 0;max-width:62ch}
+.ledger{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px;margin-top:22px}
+.led{border:1px solid var(--line);border-radius:10px;padding:12px 14px;background:var(--card)}
+.led b{display:block;font:600 clamp(22px,3.4vw,30px)/1.1 Spectral,serif}
+.led span{font-size:13px;color:var(--mute)}
+.led.tot{background:var(--blueBg);border-color:transparent}.led.tot b{color:var(--blue)}
+@media(max-width:760px){.ledger{grid-template-columns:repeat(2,minmax(0,1fr))}.led.tot{grid-column:1/-1}}
+</style>
+<header class="wrap head">
+  <h1>Instruction sets, addressing modes and formats</h1>
+  <p>CECS 217 practice exam covering Chapters 12 and 13. Questions marked <b style="color:var(--star)">★ Likely</b> match definitions, lists and calculations the slides stress most.</p>
+  <div class="ledger" id="ledger"></div>
+</header>
+
+<style>
+.bar{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line)}
+.tabs{display:flex;gap:6px;overflow-x:auto;padding:10px 0 0}
+.tab{flex:none;border:0;background:none;padding:10px 14px;border-bottom:3px solid transparent;font-weight:600;color:var(--mute);min-height:44px}
+.tab[aria-selected=true]{color:var(--blue);border-color:var(--blue)}
+.tools{display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:10px 0 12px}
+.chip{border:1px solid var(--line);background:var(--card);border-radius:999px;padding:8px 14px;min-height:40px;font-size:14px;font-weight:500}
+.chip[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.chip.star[aria-pressed=true]{background:var(--star);border-color:var(--star);color:#fff}
+.sp{flex:1}
+</style>
+<div class="bar"><div class="wrap">
+  <div class="tabs" role="tablist" id="tabs"></div>
+  <div class="tools">
+    <button class="chip" id="mPractice" aria-pressed="true">Practice: instant feedback</button>
+    <button class="chip" id="mExam" aria-pressed="false">Exam: mark at the end</button>
+    <button class="chip star" id="fStar" aria-pressed="false">★ Likely only</button>
+    <span class="sp"></span>
+    <button class="chip" id="reset">Reset section</button>
+  </div>
+</div></div>
+
+<style>
+main{padding:22px 0 40px}
+.intro{color:var(--mute);font-size:15px;margin:0 0 18px}
+.q{border:1px solid var(--line);border-radius:12px;padding:18px clamp(14px,3vw,22px);margin:0 0 14px;background:var(--bg)}
+.q.likely{border-color:light-dark(#f0d7a6,#5a4415);box-shadow:inset 4px 0 0 var(--star)}
+.qh{display:flex;gap:10px;align-items:baseline;flex-wrap:wrap;margin-bottom:8px}
+.qn{font:600 15px Spectral,serif;color:var(--blue)}
+.tag{font-size:12px;padding:2px 9px;border-radius:999px;background:var(--card);color:var(--mute);border:1px solid var(--line)}
+.tag.lk{background:var(--starBg);color:var(--star);border-color:transparent;font-weight:600}
+.qt{font-size:17px;font-weight:500;margin:0 0 12px;white-space:pre-line}
+.qt code,.ex code,.opt code{font:14px/1.4 ui-monospace,Menlo,monospace;background:var(--card);padding:1px 5px;border-radius:4px}
+.opts{display:grid;gap:8px}
+.opt{display:flex;gap:12px;align-items:flex-start;text-align:start;width:100%;border:1px solid var(--line);background:var(--card);border-radius:10px;padding:11px 14px;min-height:44px}
+.opt:hover:not([disabled]){border-color:var(--blue)}
+.opt .l{flex:none;width:26px;height:26px;border-radius:50%;display:grid;place-items:center;font-size:13px;font-weight:600;border:1px solid var(--line);background:var(--bg)}
+.opt.sel{border-color:var(--blue);background:var(--blueBg)}.opt.sel .l{background:var(--blue);color:#fff;border-color:var(--blue)}
+.opt.right{border-color:var(--ok);background:var(--okBg)}.opt.right .l{background:var(--ok);color:#fff;border-color:var(--ok)}
+.opt.wrong{border-color:var(--bad);background:var(--badBg)}.opt.wrong .l{background:var(--bad);color:#fff;border-color:var(--bad)}
+.opt[disabled]{cursor:default}
+.ex{margin-top:12px;padding:12px 14px;border-radius:10px;background:var(--card);font-size:15px;border-left:3px solid var(--blue)}
+.ex b{display:block;margin-bottom:2px}
+.ex.ok b{color:var(--ok)}.ex.no b{color:var(--bad)}
+.src{color:var(--mute);font-size:13px;margin-top:4px}
+.end{display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between;border-top:1px solid var(--line);padding-top:18px;margin-top:8px}
+.big{border:0;background:var(--blue);color:#fff;border-radius:10px;padding:12px 20px;min-height:44px;font-weight:600}
+.result{font:600 20px Spectral,serif}
+.empty{color:var(--mute);padding:30px 0;text-align:center}
+foot{display:block}
+.fn{color:var(--mute);font-size:13px;border-top:1px solid var(--line);padding:18px 0 40px}
+</style>
+<main class="wrap" id="main"></main>
+<div class="wrap fn">Questions written from the CECS 217 Chapter 12 and 13 slides (University of Jeddah). Option order is shuffled each time you load the page.</div>
+
+<script>
+{
+const S=[
+ {id:'c12',name:'Chapter 12',full:'Chapter 12 · Instruction sets: characteristics and functions',intro:'Machine instruction elements, address formats, design issues, operand types and types of operations.'},
+ {id:'p12',name:'Ch 12 problems',full:'Chapter 12 problems',intro:'Tracing 0-, 1-, 2- and 3-address programs, logic operations and masks, shifts and rotates, packed decimal, conversions, branch, skip and procedure-call stacks. Work each one on paper first.'},
+ {id:'c13',name:'Chapter 13',full:'Chapter 13 · Addressing modes and formats',intro:'The seven addressing modes, effective address rules, instruction formats, length, bit allocation and assembly.'},
+ {id:'p13',name:'Ch 13 problems',full:'Chapter 13 problems',intro:'Effective address and operand for every addressing mode, relative, base and indexed addressing, autoindexing, pre/post-indexing, and bit allocation. Work each one on paper first.'}
+];
+// [section, likely(1/0), question, [correct, wrong...], explanation, slide]
+const Q=[
+['c12',1,'Which of the following best defines a machine instruction?',['An instruction executed by the processor that specifies an operation to perform','The complete collection of instructions a processor can execute','A symbolic abbreviation that stands for an opcode','A program that translates symbols into binary code'],'A machine instruction (also called a computer instruction) is executed by the processor and specifies one operation. The full collection is the instruction set.','Ch12 slide 2'],
+['c12',1,'The complete collection of different instructions that a processor can execute is called the:',['Instruction set','Instruction format','Opcode table','Addressing mode'],'Instruction set = the whole collection of instructions the processor understands.','Ch12 slide 2'],
+['c12',1,'Which of the following is NOT one of the four elements of a machine instruction?',['Program status word','Operation code (opcode)','Source operand reference','Next instruction reference'],'The four elements are: opcode, source operand reference, result operand reference, next instruction reference.','Ch12 slide 3'],
+['c12',0,'Which element of a machine instruction tells the processor where to fetch the next instruction?',['Next instruction reference','Result operand reference','Source operand reference','Operation code'],'The next instruction reference says where execution continues.','Ch12 slide 3'],
+['c12',0,'The result operand reference identifies:',['Where the result will be stored','The operation to be performed','The input operands','Where the next instruction is located'],'Result operand reference = destination of the result.','Ch12 slide 3'],
+['c12',0,'In the instruction execution state diagram, which step comes directly after "instruction fetch"?',['Instruction operation decoding','Operand fetch','Data operation','Operand store'],'Order: instruction address calculation → instruction fetch → instruction operation decoding → operand address calculation → operand fetch → data operation → operand address calculation → operand store.','Ch12 slide 4'],
+['c12',0,'In the instruction execution cycle, the path "return for string or vector data" loops back to:',['Operand address calculation','Instruction fetch','Instruction operation decoding','Operand store'],'For string or vector data the cycle returns to operand address calculation to process the next element.','Ch12 slide 4'],
+['c12',1,'Which of the following is NOT a possible location of a source or result operand?',['Control unit','Main or virtual memory','Processor register','I/O device'],'Operands can be in main/virtual memory, a processor register, immediately in the instruction, or an I/O device.','Ch12 slide 5'],
+['c12',1,'Which operand location provides the operand value directly within the instruction?',['Immediate','Processor register','Main memory','I/O device'],'An immediate operand is part of the instruction itself (e.g. LOAD R1, 5).','Ch12 slide 5'],
+['c12',0,'When an operand is in an I/O device, the instruction must identify:',['The I/O module and device','The cache line holding the data','The stack pointer','The accumulator'],'For an I/O operand, the instruction identifies the I/O module and device.','Ch12 slide 5'],
+['c12',0,'Mnemonics such as ADD, SUB and LOAD are:',['Symbolic abbreviations for opcodes','The binary codes the processor executes','Operand addresses','Data types'],'Programmers use mnemonics; each corresponds to a binary opcode. The processor executes the binary, not the word ADD.','Ch12 slide 6'],
+['c12',1,'Which instruction type allows a program to make a decision?',['Control (test and branch)','Data processing','Data storage','Data movement'],'Control instructions test and branch, selecting what executes next.','Ch12 slide 7'],
+['c12',0,'I/O instructions that transfer programs, data and results belong to which instruction type?',['Data movement','Data storage','Data processing','Control'],'Data movement = I/O. Data storage = moving data into/out of registers and memory.','Ch12 slide 7'],
+['c12',1,'Why is the next instruction address usually omitted from an instruction?',['The program counter (PC) supplies it implicitly','The accumulator stores it','It is always stored on the stack','The opcode contains it'],'In most architectures the PC supplies the next instruction address, so most instructions hold one, two or three operand addresses.','Ch12 slide 8'],
+['c12',1,'In a one-address instruction format, the second operand and the result are held in the:',['Accumulator (AC)','Stack top','First address field','Program counter'],'One-address: AC ← AC OP A. The accumulator is the implicit operand and result.','Ch12 slides 11, 13'],
+['c12',1,'In a zero-address instruction, how are the operands identified?',['By their position on the stack (top two operands)','By an accumulator','By two register fields','By the program counter'],'Zero-address instructions take the top two stack operands, perform the operation, and push the result (LIFO).','Ch12 slide 12'],
+['c12',0,'In a two-address instruction OP A, B, which location is implicit for the result?',['The first address (A)','The accumulator','The stack','None'],'Two-address: A ← A OP B, so the first address holds both an operand and the result.','Ch12 slides 10, 13'],
+['c12',0,'In the two-address program for Y = (A − B) / [C + (D × E)], why are MOVE instructions needed?',['To preserve the original values of A and D','To load values onto the stack','To set the accumulator to zero','To compute the next instruction address'],'Because the first operand is overwritten with the result, MOVE copies A and D first so their original values survive.','Ch12 slide 10'],
+['c12',1,'Which statement about instruction address formats is correct?',['Fewer addresses give a shorter instruction format but usually more instructions','Fewer addresses give a longer format and fewer instructions','More addresses always give more instructions','The number of addresses does not affect program size'],'Trade-off: more addresses → longer format, fewer instructions. Fewer addresses → shorter format, more instructions.','Ch12 slide 13'],
+['c12',0,'The instruction set is described as the:',['Programmer\'s means of controlling the processor','Physical layout of the ALU','Set of registers visible to the OS only','Memory map of the system'],'The instruction set connects what programmers request with what the processor can perform; its design affects many aspects of the system.','Ch12 slide 14'],
+['c12',1,'Which of the following is NOT one of the five fundamental instruction set design issues?',['Clock frequency','Operation repertoire','Data types','Addressing'],'The five issues: operation repertoire, data types, instruction format, registers, addressing.','Ch12 slide 15'],
+['c12',0,'Which design issue covers instruction length, number of addresses and field sizes?',['Instruction format','Operation repertoire','Registers','Data types'],'Instruction format decides length, number of addresses and field sizes.','Ch12 slide 15'],
+['c12',1,'Which of the following is NOT one of the four main operand types?',['Opcodes','Addresses','Characters','Logical data'],'The four operand types: addresses, numbers, characters, logical data.','Ch12 slide 16'],
+['c12',1,'The three common numeric data types are:',['Binary integer/fixed point, binary floating point, decimal','Binary, octal, hexadecimal','Signed, unsigned, Boolean','ASCII, EBCDIC, Unicode'],'Common numeric types: binary integer (fixed point), binary floating point, and decimal.','Ch12 slide 17'],
+['c12',0,'Which limit of computer number representation restricts the accuracy of floating-point values?',['Precision','Magnitude','Granularity','Parity'],'Magnitude limits the largest and smallest values; precision limits floating-point accuracy. These limits lead to rounding, overflow and underflow.','Ch12 slide 17'],
+['c12',1,'In packed decimal representation:',['Each decimal digit uses 4 bits, so two digits fit in one byte','Each digit uses 8 bits','Each digit uses 7 bits plus a parity bit','The number is stored in two\'s complement'],'Packed decimal: 4 bits per digit, two digits per byte.','Ch12 slide 17'],
+['c12',1,'Which statement about IRA/ASCII is correct?',['It is a 7-bit code representing 128 characters, usually stored using 8 bits','It is an 8-bit code used on IBM mainframes','It represents 256 characters with no parity','It uses 4 bits per character'],'IRA/ASCII: 7-bit, 128 characters, stored/transmitted in 8 bits; the 8th bit is 0 or a parity bit.','Ch12 slide 18'],
+['c12',0,'EBCDIC is:',['An 8-bit character code used on IBM mainframes','A 7-bit code with 128 characters','A packed decimal format','A floating-point standard'],'EBCDIC = 8-bit code used on IBM mainframes.','Ch12 slide 18'],
+['c12',0,'Treating an n-bit word as n independent Boolean values is called:',['Logical data','Packed decimal','Floating point','Character encoding'],'Logical data: each bit is a separate Boolean (1 = true, 0 = false). Useful for efficient Boolean storage and direct bit manipulation.','Ch12 slide 19'],
+['c12',1,'Which of the following is NOT one of the seven common operation categories?',['Compilation','Data transfer','Conversion','Transfer of control'],'The seven: data transfer, arithmetic, logical, conversion, I/O, system control, transfer of control.','Ch12 slide 20'],
+['c12',0,'Which field tells the processor whether to ADD, MOVE or JUMP?',['Opcode','Operand reference','Address field','Mode field'],'Operands identify the data; the opcode specifies what the processor does with it.','Ch12 slide 20'],
+['c12',1,'A data transfer operation:',['Moves a value from a source to a destination without changing it','Changes the format of the data','Applies Boolean rules to bits','Loads a target address into the PC'],'Data transfer copies a value. Common instructions: MOVE, LOAD, STORE, PUSH, POP. Locations: register, memory or stack.','Ch12 slide 21'],
+['c12',0,'When memory is involved in a data transfer, what is the correct order of steps?',['Calculate address → translate virtual to physical → check cache → access main memory','Check cache → calculate address → access main memory → translate address','Access main memory → check cache → calculate address','Translate address → access main memory → check cache'],'Main memory is only accessed on a cache miss; translation happens only if virtual memory is used. Register-to-register transfers need no memory access.','Ch12 slide 22'],
+['c12',1,'Which of the following is NOT a single-operand arithmetic operation?',['MULTIPLY','ABSOLUTE','NEGATE','INCREMENT'],'Single-operand: ABSOLUTE, NEGATE, INCREMENT, DECREMENT. Basic: ADD, SUBTRACT, MULTIPLY, DIVIDE.','Ch12 slide 23'],
+['c12',0,'The NEGATE arithmetic operation:',['Changes the sign','Returns the magnitude','Adds 1','Inverts every bit of a logical word'],'ABSOLUTE returns the magnitude, NEGATE changes the sign, INCREMENT adds 1, DECREMENT subtracts 1.','Ch12 slide 23'],
+['c12',1,'Which logical operation produces 1 only when the two bits are different?',['XOR','AND','OR','EQUAL'],'XOR = 1 when bits differ; EQUAL = 1 when they are the same.','Ch12 slide 24'],
+['c12',1,'In a logical shift:',['The outgoing bit is lost and 0 enters from the other end','The sign bit is replicated','The outgoing bit returns at the opposite end','No bits move'],'Logical shift: bit lost, 0 enters. Arithmetic right shift: sign bit replicated. Rotate: every bit preserved.','Ch12 slide 25'],
+['c12',1,'Which right-shift operation preserves the sign of a signed number?',['Arithmetic right shift','Logical right shift','Right rotate','None of them'],'Arithmetic right shift replicates the sign bit, so it approximates division by 2.','Ch12 slides 25–26'],
+['c12',0,'An arithmetic right shift by 1 approximates:',['Division by 2','Multiplication by 2','Negation','Increment'],'Right shift by 1 ≈ divide by 2. Left shift by 1 = multiply by 2 when no overflow occurs.','Ch12 slide 26'],
+['c12',0,'Converting the character A from EBCDIC (0xC1) to ASCII (0x41) is an example of a:',['Conversion instruction','Data transfer instruction','Logical instruction','System control instruction'],'Conversion instructions change the format of data; the value or character stays the same.','Ch12 slide 27'],
+['c12',1,'Which I/O approach moves data directly between the device and main memory after the CPU sets up the transfer?',['Direct memory access (DMA)','Isolated programmed I/O','Memory-mapped programmed I/O','Interrupt-driven skip'],'DMA moves the data; the CPU only sets up the transfer.','Ch12 slide 28'],
+['c12',1,'In memory-mapped programmed I/O, the CPU accesses device registers using:',['Ordinary load/store instructions on a mapped address','Dedicated I/O instructions in a separate I/O space','A dedicated I/O processor','DMA transfers only'],'Memory-mapped I/O uses ordinary load/store. Isolated I/O uses dedicated instructions and a separate I/O space.','Ch12 slide 28'],
+['c12',0,'What happens if a system control instruction is executed in user mode?',['Execution is blocked','It executes normally','It is converted to a NOP and skipped','It triggers DMA'],'System control instructions need privileged mode (usually the OS). Examples: modify a control register, a storage protection key, or process control blocks.','Ch12 slide 29'],
+['c12',1,'Which of the following is NOT a reason programs need transfer of control?',['To convert data formats','To repeat work in a loop','To make decisions','To divide a task into procedures'],'Reasons: repeat work, make decisions, divide a task.','Ch12 slide 30'],
+['c12',1,'Which statement about branch instructions is correct?',['An unconditional branch always jumps; a conditional branch jumps only if its test passes','A conditional branch always jumps','An unconditional branch can only jump forward','A branch never changes the PC'],'BR 202 always jumps. BRZ 211 jumps only if the result is zero. A branch loads a target address into the PC.','Ch12 slide 31'],
+['c12',0,'A skip instruction such as ISZ has:',['An implied destination address','Two explicit destination addresses','No operand at all','A destination stored in the accumulator'],'ISZ increments a value and skips the next instruction if the result is zero; the destination is implied.','Ch12 slide 32'],
+['c12',1,'In procedure calls, what do CALL and RETURN do with the stack?',['CALL pushes the return address; RETURN pops the most recent one','CALL pops an address; RETURN pushes one','Both push the PC','Neither uses the stack'],'CALL saves the next instruction\'s address; RETURN pops it (LIFO) and resumes there.','Ch12 slides 33–34'],
+
+['c13',1,'The effective address (EA) is:',['The memory address of the operand','The value of the operand','The address of the next instruction','The opcode of the instruction'],'EA tells the CPU where the operand is stored in memory. In the example, EA = 200 and the operand is 42.','Ch13 slide 2'],
+['c13',1,'An addressing mode tells the CPU:',['How to interpret the instruction field to obtain the operand','Which operation to perform','How long the instruction is','Whether the CPU is in user or privileged mode'],'The meaning of an address field (e.g. 200) depends on the addressing mode.','Ch13 slides 1, 3'],
+['c13',1,'Which of the following is NOT one of the seven basic addressing modes?',['Cache addressing','Immediate','Register indirect','Displacement'],'The seven: immediate, direct, indirect, register, register indirect, displacement, stack.','Ch13 slide 3'],
+['c13',1,'In immediate addressing:',['Operand = A, and no effective address is needed','EA = A','EA = (A)','EA = (R) + A'],'The value is in the instruction itself, so there is no EA.','Ch13 slide 4'],
+['c13',1,'What is the main advantage of immediate addressing?',['No extra memory reference is needed, saving one memory or cache cycle','It gives a very large address space','It allows multilevel indirection','It needs no opcode'],'Advantage: no memory reference to get the operand.','Ch13 slide 4'],
+['c13',1,'What is the main limitation of immediate addressing?',['The value is limited by the operand field size, which is usually smaller than the word length','It needs two memory reads','It can only reference registers','It cannot be used for constants'],'Limitation: the operand field size limits the value.','Ch13 slide 4'],
+['c13',0,'Immediate addressing is typically used for:',['Constants and initial values of variables','Array traversal','Procedure return addresses','Branching near the current instruction'],'Used for constants and initial values; the operand is typically in two\'s complement with a sign bit.','Ch13 slide 4'],
+['c13',1,'In direct addressing, the effective address is given by:',['EA = A','EA = (A)','EA = R','EA = (PC) + A'],'Field A holds the operand\'s memory address directly.','Ch13 slide 5'],
+['c13',1,'What is the limitation of direct addressing?',['The field size limits the range of addresses','It needs two memory reads','It needs no memory reference','It only works with the stack'],'Direct: advantage = one memory read; limitation = limited address range.','Ch13 slide 5'],
+['c13',1,'In indirect addressing, the effective address is:',['EA = (A): the contents of memory location A','EA = A','EA = (R)','EA = (R) + A'],'Field A points to a memory word that holds the EA. Operand = Memory[EA].','Ch13 slide 6'],
+['c13',1,'What is the main limitation of indirect addressing?',['Two memory reads are needed: one for the address and one for the value','The address space is very small','No memory reference is possible','The operand must be a constant'],'Advantage: a full-word address gives a 2^N address space. Limitation: an extra memory read.','Ch13 slide 6'],
+['c13',0,'Multilevel (cascaded) indirect addressing is rarely used because:',['It may require three or more memory reads to obtain the operand','It cannot address memory','It only works with registers','It needs a stack pointer'],'EA = (…(A)…): each level adds a memory read.','Ch13 slide 6'],
+['c13',1,'In register addressing:',['EA = R and the register holds the operand value','EA = (R) and memory holds the operand','EA = A','EA = (PC) + A'],'Register addressing: the selected register contains the operand.','Ch13 slide 7'],
+['c13',1,'Which pair correctly lists the advantages of register addressing?',['Small address field and no memory reference','Large address space and one memory reference','Two memory reads and full-word address','Implicit PC and signed offset'],'Advantages: small address field, no memory reference. Limitation: very limited address space (only the available registers).','Ch13 slide 7'],
+['c13',1,'In register indirect addressing:',['EA = (R): the register holds the memory address of the operand','EA = R: the register holds the operand','EA = A','EA = (A)'],'The register contents give the EA, then the CPU reads the operand from memory.','Ch13 slide 8'],
+['c13',1,'Compared with indirect addressing, register indirect addressing:',['Uses one less memory reference','Uses one more memory reference','Needs no memory reference at all','Has a smaller address range'],'The address comes from a register instead of memory, saving one memory reference. A memory reference is still needed for the operand.','Ch13 slide 8'],
+['c13',0,'What is the difference between register addressing and register indirect addressing?',['In register addressing the register holds the operand; in register indirect it holds the operand\'s memory address','They are identical','Register indirect needs no memory access','Register addressing uses the PC as its base'],'Register: Operand = R. Register indirect: Operand = Memory[(R)].','Ch13 slides 7–8, 20'],
+['c13',1,'Displacement addressing calculates the effective address as:',['EA = (R) + A','EA = (A)','EA = A','EA = (SP)'],'Displacement adds the instruction offset A to the register contents. It combines direct and register indirect addressing.','Ch13 slide 9'],
+['c13',0,'A displacement-addressing instruction has:',['Two address fields, at least one of them explicit','One implicit field only','No address fields','Three explicit address fields'],'Fields R and A; at least one is explicit.','Ch13 slide 9'],
+['c13',1,'Which three addressing modes are common uses of displacement addressing?',['Relative, base-register and indexed','Immediate, direct and indirect','Register, stack and immediate','Indirect, postindexed and stack'],'Displacement variants: 6.1 relative (PC-relative), 6.2 base-register, 6.3 indexed.','Ch13 slides 10–13'],
+['c13',1,'In relative (PC-relative) addressing:',['The PC is the implicit base register and A is a signed offset','A general register is the base and A is unsigned','The stack pointer holds the EA','A holds the full address'],'EA = (PC) + A. A is signed (two\'s complement), so it can move forward or backward. It exploits locality.','Ch13 slide 10'],
+['c13',0,'Base-register addressing is mainly used for:',['Locality and segmentation','Constants','Procedure return','Privileged instructions'],'The base register holds a segment\'s start; the offset locates the operand within it. The register reference may be explicit or implicit.','Ch13 slide 11'],
+['c13',1,'In indexed addressing:',['Field A gives a memory address and the index register holds a positive displacement','Field A gives an offset and the register holds the base address','The PC is the implicit register','The operand is in the instruction'],'Same EA calculation as base-register (EA = A + (R)), but the roles are swapped. Used for efficient iteration through arrays.','Ch13 slide 12'],
+['c13',1,'Autoindexing:',['Automatically increments or decrements the index register after each reference','Adds the PC to the offset','Reads the address twice from memory','Changes the opcode automatically'],'Autoindexing updates the index register so successive array elements are selected.','Ch13 slide 13'],
+['c13',1,'Which formula describes postindexing?',['EA = Memory[A] + (R)','EA = Memory[A + (R)]','EA = (R) + A','EA = (A)'],'Postindexing: read the address at A, then add the index. Preindexing: add first, then read: EA = Memory[A + (R)].','Ch13 slide 13'],
+['c13',0,'In stack addressing:',['Operands are implied at the top of the stack and EA = (SP)','The instruction holds the full operand address','The PC is the base register','The operand value is in the instruction'],'Stack addressing is implied. SP is in a register, so memory stack references use register indirect addressing. Access order is LIFO.','Ch13 slide 14'],
+['c13',0,'Which two addressing modes need NO memory reference to obtain the operand?',['Immediate and register','Direct and indirect','Register indirect and displacement','Indirect and stack'],'Immediate: the operand is in the instruction. Register: the operand is in a CPU register.','Ch13 slides 4, 7'],
+['c13',1,'An instruction format defines:',['The layout of the bits of an instruction in terms of its constituent fields','The number of instructions in a program','The speed of the processor','The set of all opcodes'],'The opcode must be included; operand fields are present if needed. The addressing mode can be explicit or implicit for each operand.','Ch13 slide 15'],
+['c13',0,'Can one instruction set use more than one instruction format?',['Yes, an instruction set can use several formats','No, every instruction must use the same format','Only RISC processors allow it','Only if no operands are used'],'Key takeaway: an instruction set can use more than one format.','Ch13 slide 15'],
+['c13',1,'Which of the following is NOT a factor that affects and is affected by instruction length?',['Number of users','Memory size','Bus structure','Processor speed'],'Factors: memory size, memory organization, bus structure, processor complexity, processor speed.','Ch13 slide 16'],
+['c13',0,'Instruction length and memory-transfer length should be:',['Equal, or one a whole-number multiple of the other','Always different','Unrelated','Prime numbers'],'Instruction length should also be a multiple of the character length (usually 8 bits) and the fixed-point number length.','Ch13 slide 16'],
+['c13',1,'If the instruction length is fixed and the opcode gets more bits, then:',['Fewer bits are left for addressing','More bits are left for addressing','The instruction becomes longer','Nothing else changes'],'At a fixed length, more opcode bits means fewer addressing bits.','Ch13 slide 17'],
+['c13',1,'Which of the following does NOT determine how addressing bits are used?',['Clock frequency','Number of addressing modes','Address granularity','Register versus memory'],'Factors: number of addressing modes, number of operands, register vs memory, number of register sets, address range, address granularity.','Ch13 slide 17'],
+['c13',0,'For the same memory capacity, byte addressing compared with word addressing:',['Needs more address bits','Needs fewer address bits','Needs the same number of bits','Needs no address bits'],'More addressable units (bytes) means more bits per address. Also, register IDs usually need fewer bits than memory addresses.','Ch13 slide 17'],
+['c13',1,'What is a benefit of fixed-length instructions?',['They can improve performance in RISC and superscalar designs','They make the processor more complex','They give maximum flexibility in opcode formats','They save the most memory'],'Fixed: better performance in RISC/superscalar, less flexibility. Variable: compact and efficient, but more processor complexity.','Ch13 slide 18'],
+['c13',0,'With variable-length instructions, the processor fetches:',['At least as many bytes or words as the longest possible instruction','Exactly one byte at a time','Only the opcode','Half an instruction at a time'],'At fetch time the processor does not know the next instruction\'s length, so sometimes multiple instructions are fetched.','Ch13 slide 18'],
+['c13',1,'What translates an assembly-language program into machine language?',['An assembler','A compiler for high-level code','The ALU','The program counter'],'The assembler translates symbolic opcodes and symbolic addresses into binary and assigns addresses.','Ch13 slide 19'],
+
+['p13',1,'An instruction uses direct addressing with address field 200. Memory[200] = 42.\nWhat is the operand?',['42','200','242','158'],'Direct: EA = A = 200. Operand = Memory[200] = 42.','Ch13 slides 2, 5'],
+['p13',1,'An ADD instruction uses immediate addressing with operand field 200.\nWhat value is added?',['200','The contents of Memory[200]','The contents of register R200','No value; an EA must be calculated first'],'Immediate: Operand = A = 200. No memory reference.','Ch13 slide 4'],
+['p13',1,'Indirect addressing: field A = 300. Memory[300] = 500, Memory[500] = 75.\nWhat are the EA and the operand?',['EA = 500, operand = 75','EA = 300, operand = 500','EA = 75, operand = 500','EA = 300, operand = 75'],'EA = Memory[300] = 500. Operand = Memory[500] = 75. Two memory reads.','Ch13 slide 6'],
+['p13',1,'Register indirect addressing selects R2. R2 = 200, Memory[200] = 42.\nIf R2 changes to 300, which memory location does the CPU read?',['300','200','242','R2 itself'],'EA = (R2). With R2 = 300, the CPU reads Memory[300].','Ch13 slide 8'],
+['p13',1,'Register addressing selects R2. R0 = 10, R1 = 27, R2 = 42.\nWhich operand does the CPU use?',['42','2','The value at Memory[42]','27'],'Register: Operand = Register[R2] = 42. No memory access.','Ch13 slide 7'],
+['p13',1,'Displacement addressing: R2 = 200, offset A = 12.\nIf the offset changes from 12 to 20, what is the EA?',['220','212','20','400'],'EA = (R) + A = 200 + 20 = 220.','Ch13 slide 9'],
+['p13',1,'A branch uses PC-relative addressing. PC = 200 and the offset is −12.\nWhat is the branch target?',['188','212','12','−12'],'EA = (PC) + A = 200 + (−12) = 188. A signed offset can move backward.','Ch13 slide 10'],
+['p13',0,'Base-register addressing: LOAD R2, +12. R2 changes to 300.\nWhat is the effective address?',['312','212','300','12'],'EA = (R2) + A = 300 + 12 = 312.','Ch13 slide 11'],
+['p13',1,'Indexed addressing on an array starting at A = 200 with 4 bytes per element. R2 = 16.\nWhat are the EA and the element index?',['EA = 216, element 4','EA = 216, element 16','EA = 212, element 3','EA = 204, element 1'],'EA = A + (R2) = 216. Element = (216 − 200) / 4 = 4.','Ch13 slide 12'],
+['p13',1,'Autoindexing: A = 200, R2 starts at 12, 4 bytes per element, increment after each reference.\nWhat is the EA of the NEXT access after reading 212, and what does R2 hold then?',['EA = 216, R2 = 16','EA = 212, R2 = 12','EA = 216, R2 = 12','EA = 220, R2 = 20'],'Current: 200 + 12 = 212. Update R2 = 12 + 4 = 16. Next: 200 + 16 = 216.','Ch13 slide 13'],
+['p13',0,'Autoindexing: A = 200, R2 starts at 0, 4 bytes per element, increment after each reference.\nWhat is the EA of the THIRD access?',['208','212','204','200'],'Access 1: 200 (R2→4). Access 2: 204 (R2→8). Access 3: 208.','Ch13 slide 13'],
+['p13',1,'A = 100, R = 8. Memory[100] = 400, Memory[108] = 600.\nUsing POSTINDEXING, what is the EA?',['408','600','108','400'],'Postindexing: EA = Memory[A] + (R) = 400 + 8 = 408.','Ch13 slide 13'],
+['p13',1,'A = 100, R = 8. Memory[100] = 400, Memory[108] = 600.\nUsing PREINDEXING, what is the EA?',['600','408','108','400'],'Preindexing: EA = Memory[A + (R)] = Memory[108] = 600.','Ch13 slide 13'],
+['p13',0,'In indirect addressing, a full 16-bit word holds the address.\nHow large is the address space?',['2^16 = 65,536 locations','16 locations','2^8 = 256 locations','16^2 = 256 locations'],'An N-bit word allows an address space of 2^N.','Ch13 slide 6'],
+['p13',0,'An immediate operand field is 8 bits in two\'s complement.\nWhat range of values can it hold?',['−128 to +127','0 to 255','−127 to +127','−256 to +255'],'n-bit two\'s complement: −2^(n−1) to 2^(n−1) − 1 = −128 to +127.','Ch13 slide 4'],
+['p12',1,'To compute Y = (A − B) / [C + (D × E)], how many instructions are needed with three-, two- and one-address formats?',['4, 6 and 8','3, 4 and 5','4, 5 and 6','6, 8 and 10'],'Three-address: 4. Two-address: 6 (including two MOVEs). One-address: 8.','Ch12 slides 9–11'],
+['p12',1,'Trace this one-address program with A = 20, B = 4, C = 2, D = 3, E = 2:\nLOAD D, MPY E, ADD C, STOR Y, LOAD A, SUB B, DIV Y, STOR Y\nWhat is the final value of Y?',['2','8','16','6'],'D×E = 6, +C = 8 → Y = 8. Then A − B = 16, 16 ÷ 8 = 2 → Y = 2.','Ch12 slide 11'],
+['p12',0,'In the same one-address program (A=20, B=4, C=2, D=3, E=2), what does Y hold right after the FIRST STOR Y?',['8','6','16','2'],'After LOAD D, MPY E, ADD C: AC = 3×2 + 2 = 8, stored in Y.','Ch12 slide 11'],
+['p12',1,'Three-address program:\nSUB Y, A, B\nMPY T, D, E\nADD T, T, C\nDIV Y, Y, T\nWith A = 10, B = 2, C = 1, D = 3, E = 1, what is Y?',['2','8','4','1'],'Y = 10 − 2 = 8. T = 3 × 1 = 3, T = 3 + 1 = 4. Y = 8 ÷ 4 = 2.','Ch12 slide 9'],
+['p12',0,'A zero-address machine runs: PUSH 5, PUSH 7, ADD.\nWhat is on top of the stack?',['12','7','5','35'],'ADD pops 7 and 5 and pushes 12.','Ch12 slide 12; Ch13 slide 14'],
+['p12',1,'Compute 1010 AND 1100.',['1000','1110','0110','0100'],'AND gives 1 only where both bits are 1.','Ch12 slide 24'],
+['p12',1,'Compute 1010 XOR 1100.',['0110','1000','1110','1001'],'XOR gives 1 where the bits differ.','Ch12 slide 24'],
+['p12',0,'For P = 1 and Q = 0, which operations produce 1?',['OR and XOR','AND and EQUAL','AND and OR','NOT P and EQUAL'],'AND = 0, OR = 1, XOR = 1, EQUAL = 0, NOT P = 0.','Ch12 slide 24'],
+['p12',1,'Input 10100110. What is the result of a LOGICAL RIGHT shift by 3 bits?',['00010100','11110100','11010100','00110000'],'Three bits drop off the right and three 0s enter on the left.','Ch12 slide 26'],
+['p12',1,'Input 10100110. What is the result of an ARITHMETIC RIGHT shift by 3 bits?',['11110100','00010100','11010100','10110000'],'The sign bit (1) is replicated into the three vacated positions.','Ch12 slide 26'],
+['p12',1,'Input 10100110. What is the result of a RIGHT ROTATE by 3 bits?',['11010100','00010100','11110100','00110101'],'The three bits that leave the right end (110) re-enter on the left.','Ch12 slide 26'],
+['p12',0,'Input 10100110. What is the result of a LEFT ROTATE by 3 bits?',['00110101','00110000','10110000','11010100'],'The three bits leaving the left (101) re-enter on the right.','Ch12 slide 26'],
+['p12',0,'Input 10100110. What is the result of a LOGICAL LEFT shift by 3 bits?',['00110000','10110000','00110101','01001100'],'Three bits are lost on the left; three 0s enter on the right.','Ch12 slide 26'],
+['p12',0,'Input 11001010. What is the result of a right rotate by 2 bits?',['10110010','00110010','11110010','00101011'],'The last two bits (10) move to the front: 10 + 110010.','Ch12 slides 25–26'],
+['p12',0,'11111000 is −8 in 8-bit two\'s complement. What is the result of an arithmetic right shift by 1?',['11111100 (−4)','01111100 (124)','11110000 (−16)','01111000'],'Sign bit replicated: 11111100 = −4, i.e. division by 2.','Ch12 slide 26'],
+['p12',1,'What is 739 in packed decimal (two bytes)?',['0000 0111 0011 1001','0000 0010 1110 0011','0111 0011 1001 0000','1110 0011 0000 0000'],'Each digit in 4 bits: 7 = 0111, 3 = 0011, 9 = 1001, padded to 2 bytes like the 246 example.','Ch12 slide 17'],
+['p12',0,'How many bytes are needed to store a 6-digit number in packed decimal?',['3','6','2','4'],'Two digits per byte → 6 / 2 = 3 bytes.','Ch12 slide 17'],
+['p12',0,'A conversion instruction converts decimal 19 to binary. What is the result?',['10011','11001','10101','01111'],'19 = 16 + 2 + 1 → 10011. (The slide example: 25 → 11001.)','Ch12 slide 27'],
+['p12',0,'How many characters can a 7-bit code (ASCII) and an 8-bit code (EBCDIC) represent?',['128 and 256','127 and 255','256 and 512','64 and 128'],'2^7 = 128, 2^8 = 256.','Ch12 slide 18'],
+['p12',1,'ISZ 208 is at address 200. The value at 208 starts at −2.\nWhich instruction executes next?',['The instruction at 201 (PC = 201)','The instruction at 202 (PC = 202)','The instruction at 208','The instruction at 200 again'],'−2 + 1 = −1, which is nonzero, so no skip: PC = 201.','Ch12 slide 32'],
+['p12',0,'ISZ 208 is at address 200. The value at 208 starts at −1.\nWhat is the next PC?',['202','201','208','200'],'−1 + 1 = 0, so the next instruction is skipped: PC = 202.','Ch12 slide 32'],
+['p12',1,'Loop: 202 SUB X, Y · 203 BRZ 211 · … · 210 BR 202 · 211 after the loop.\nIf SUB produces zero, what is the next instruction address after BRZ?',['211','204','202','210'],'BRZ jumps to 211 when the result is zero.','Ch12 slide 31'],
+['p12',1,'Main calls Proc1 from 4100, and Proc1 calls Proc2 from 4600.\nWhile Proc2 runs, what is on the stack (top first)?',['4601, 4101','4101, 4601','4600, 4100','4800, 4500'],'CALL pushes the address of the next instruction: 4101, then 4601 on top.','Ch12 slide 34'],
+['p12',0,'Proc1 calls Proc2 a second time from 4650. When Proc2 returns, where does Proc1 resume?',['4651','4601','4101','4800'],'The second CALL pushed 4651; RETURN pops it.','Ch12 slides 33–34'],
+['p12',0,'Sequential execution with 4-byte instructions. The current instruction is at 200.\nWhat is the next PC?',['204','201','208','200'],'The PC advances by the instruction size: 200 + 4 = 204.','Ch12 slide 30'],
+['p13',1,'A fixed 16-bit instruction has a 6-bit opcode and one address field.\nHow many memory locations can be addressed directly?',['2^10 = 1024','2^6 = 64','2^16 = 65,536','2^8 = 256'],'Address bits = 16 − 6 = 10 → 2^10 = 1024.','Ch13 slide 17'],
+['p13',1,'The same 16-bit instruction now uses an 8-bit opcode.\nHow many opcodes and directly addressable locations are there?',['256 opcodes and 256 locations','64 opcodes and 1024 locations','256 opcodes and 1024 locations','8 opcodes and 8 locations'],'2^8 = 256 opcodes; 16 − 8 = 8 address bits → 256 locations. More opcode bits, fewer addressing bits.','Ch13 slide 17'],
+['p13',0,'A CPU has 32 general registers. How many bits does a register field need?',['5','32','4','6'],'2^5 = 32. Register IDs need far fewer bits than memory addresses.','Ch13 slide 17'],
+['p13',0,'A 64 KB memory is byte-addressed. How many address bits are needed?\nHow many if it is addressed by 4-byte words instead?',['16 bits, then 14 bits','16 bits, then 16 bits','14 bits, then 16 bits','64 bits, then 16 bits'],'64 KB = 2^16 bytes → 16 bits. 2^16 / 4 = 2^14 words → 14 bits. Byte addressing needs more bits.','Ch13 slide 17'],
+['p13',0,'Count the memory references (excluding instruction fetch) needed to obtain the operand in: immediate, direct, indirect, register indirect.',['0, 1, 2, 1','0, 1, 1, 2','1, 1, 2, 2','0, 2, 1, 1'],'Immediate 0, direct 1, indirect 2, register indirect 1.','Ch13 slides 4–8'],
+['p12',1,'Two-address program:\nMOVE Y, A · SUB Y, B · MOVE T, D · MPY T, E · ADD T, C · DIV Y, T\nWith A = 30, B = 6, C = 4, D = 2, E = 4, what is the final value of Y?',['2','24','12','8'],'Y = 30 → 30 − 6 = 24. T = 2 → 2 × 4 = 8 → 8 + 4 = 12. Y = 24 ÷ 12 = 2.','Ch12 slide 10'],
+['p12',0,'In the same two-address program (A = 30, B = 6, C = 4, D = 2, E = 4), what does T hold just before DIV Y, T?',['12','8','24','2'],'T = D = 2, then T × E = 8, then T + C = 12.','Ch12 slide 10'],
+['p12',1,'You want Z = (A + B) × (C − D) using THREE-address instructions and one temporary T.\nWhat is the minimum number of instructions?',['3','4','6','7'],'ADD T, A, B · SUB Z, C, D · MPY Z, Z, T = 3 instructions.','Ch12 slide 9'],
+['p12',1,'Z = (A + B) × (C − D) with ONE-address instructions:\nLOAD A · ADD B · STOR T · LOAD C · SUB D · MPY T · STOR Z\nWith A = 5, B = 3, C = 10, D = 4, what is Z?',['48','14','32','60'],'AC = 5 + 3 = 8 → T = 8. AC = 10 − 4 = 6. AC = 6 × 8 = 48 → Z.','Ch12 slide 11'],
+['p12',0,'In the one-address program for Z = (A + B) × (C − D), why is STOR T needed?',['The accumulator is needed for C − D, so A + B must be saved first','STOR T sets the stack pointer','T holds the next instruction address','The ALU cannot add without it'],'There is only one accumulator, so an intermediate result must be stored before the next part is computed.','Ch12 slide 11'],
+['p12',1,'Which zero-address sequence computes (A + B) × C?',['PUSH A · PUSH B · ADD · PUSH C · MPY','PUSH A · ADD B · PUSH C · MPY','ADD A, B · MPY C','PUSH C · MPY · PUSH A · PUSH B · ADD'],'Operands go on the stack first; ADD uses the top two and pushes A + B; then C is pushed and MPY uses the top two.','Ch12 slide 12'],
+['p12',0,'Run PUSH 2 · PUSH 3 · ADD · PUSH 4 · MPY on a zero-address machine.\nWhat is on top of the stack?',['20','14','24','9'],'2 + 3 = 5, then 5 × 4 = 20.','Ch12 slide 12'],
+['p12',0,'Run PUSH 8 · PUSH 2 · PUSH 3 · MPY · SUB (operand 1 OP operand 2, where operand 2 is on top).\nWhat is on top of the stack?',['2','−2','10','18'],'MPY: 2 × 3 = 6 → stack 8, 6. SUB: 8 − 6 = 2.','Ch12 slide 12'],
+['p12',1,'Compute 1010 OR 1100.',['1110','1000','0110','0100'],'OR gives 1 where either bit is 1.','Ch12 slide 24'],
+['p12',0,'Compute 1010 EQUAL 1100.',['1001','0110','1000','1110'],'EQUAL gives 1 where the bits are the same: positions 1 and 4.','Ch12 slide 24'],
+['p12',0,'Compute NOT 1010.',['0101','1010','1111','0000'],'NOT inverts every bit.','Ch12 slide 24'],
+['p12',1,'To clear (set to 0) the upper 4 bits of 10110110 and keep the lower 4, you AND it with a mask.\nWhat is the result?',['00000110','10110000','10111111','01000110'],'Mask = 00001111. 10110110 AND 00001111 = 00000110. This is direct bit manipulation of logical data.','Ch12 slides 19, 24'],
+['p12',0,'Compute 01101001 XOR 11111111.',['10010110','01101001','11111111','00000000'],'XOR with all 1s inverts every bit.','Ch12 slide 24'],
+['p12',1,'Input 11010010. What is the result of a LOGICAL RIGHT shift by 2 bits?',['00110100','11110100','10110100','01001011'],'Two bits are lost on the right; two 0s enter on the left.','Ch12 slides 25–26'],
+['p12',1,'Input 11010010. What is the result of an ARITHMETIC RIGHT shift by 2 bits?',['11110100','00110100','10110100','01001000'],'The sign bit (1) is copied into the two vacated positions.','Ch12 slides 25–26'],
+['p12',0,'Input 11010010. What is the result of a LEFT ROTATE by 2 bits?',['01001011','01001000','10110100','00110100'],'The two bits leaving the left (11) re-enter on the right.','Ch12 slides 25–26'],
+['p12',1,'00010110 = 22. What is the result of a LOGICAL LEFT shift by 1, and what value is it?',['00101100 = 44','00001011 = 11','00101101 = 45','10010110 = −106'],'Left shift by 1 = multiply by 2 when no overflow occurs.','Ch12 slide 26'],
+['p12',0,'00010110 = 22. What is the result of an ARITHMETIC RIGHT shift by 1?',['00001011 = 11','00101100 = 44','10001011','00001010 = 10'],'The sign bit is 0, so 0 is copied in. Right shift by 1 ≈ divide by 2.','Ch12 slide 26'],
+['p12',1,'What is 1985 in packed decimal?',['0001 1001 1000 0101','0111 1100 0001','1001 1000 0101 0001','0001 1001 1000 0110'],'1 = 0001, 9 = 1001, 8 = 1000, 5 = 0101 → 2 bytes.','Ch12 slide 17'],
+['p12',0,'The packed decimal byte 0100 0010 represents which number?',['42','66','24','6'],'0100 = 4 and 0010 = 2, so the digits are 4 and 2. (As pure binary it would be 66.)','Ch12 slide 17'],
+['p12',0,'A conversion instruction converts decimal 45 to binary. What is the result?',['101101','110101','101011','111001'],'45 = 32 + 8 + 4 + 1 → 101101.','Ch12 slide 27'],
+['p12',0,'Convert binary 110110 to decimal.',['54','46','52','27'],'32 + 16 + 4 + 2 = 54.','Ch12 slide 27'],
+['p12',0,'The ASCII code for A is 0x41. What is it in binary, and what is the ASCII code of C?',['01000001, and C = 0x43','01000001, and C = 0x42','11000001, and C = 0xC3','01000010, and C = 0x44'],'0x41 = 0100 0001. Letters are consecutive: A 0x41, B 0x42, C 0x43.','Ch12 slides 18, 27'],
+['p12',0,'EBCDIC A = 0xC1. What is this in binary?',['11000001','01000001','11000010','10100001'],'C = 1100, 1 = 0001.','Ch12 slide 27'],
+['p12',0,'ASCII C is 1000011 (7 bits). With EVEN parity in the eighth bit, what 8-bit pattern is sent?',['11000011','01000011','10000110','11000010'],'1000011 has three 1s; even parity adds a 1 so the total is even.','Ch12 slide 18'],
+['p12',1,'ISZ 208 runs repeatedly in a loop. The value at 208 starts at −3.\nOn which execution of ISZ is the next instruction skipped?',['The 3rd execution','The 1st execution','The 2nd execution','It is never skipped'],'−3 → −2 (no skip), −2 → −1 (no skip), −1 → 0 (skip).','Ch12 slide 32'],
+['p12',1,'BRE R1, R2, 235 is at address 230. R1 = 7, R2 = 5.\nWhat is the next PC?',['231','235','230','237'],'R1 ≠ R2, so no jump: execution continues in order at 231.','Ch12 slide 31'],
+['p12',0,'BRE R1, R2, 235 is at address 230. R1 = 7, R2 = 7.\nWhat is the next PC?',['235','231','230','7'],'R1 = R2, so the branch is taken to 235.','Ch12 slide 31'],
+['p12',0,'BR 202 is at address 210. What is the next PC?',['202','211','210','212'],'An unconditional branch always jumps.','Ch12 slide 31'],
+['p12',1,'In the nested-procedure example, in what order are return addresses popped from the stack?',['4601, 4651, 4101','4101, 4601, 4651','4651, 4601, 4101','4101, 4651, 4601'],'Push 4101 → push 4601 → pop 4601 → push 4651 → pop 4651 → pop 4101.','Ch12 slide 34'],
+['p12',0,'In the nested-procedure example, what is the maximum number of return addresses on the stack at any one time?',['2','3','1','4'],'At most 4101 plus one of 4601 or 4651.','Ch12 slide 34'],
+['p12',0,'ADD R3, R1, R2 with R1 = 12 and R2 = 4. Then INCREMENT R3 and NEGATE R3.\nWhat is R3 at the end?',['−17','17','−16','16'],'12 + 4 = 16 → INCREMENT → 17 → NEGATE → −17.','Ch12 slide 23'],
+['p12',0,'LOAD R1, [A] where Memory[A] = 10110110. What does R1 hold afterwards, and does Memory[A] change?',['R1 = 10110110; Memory[A] is unchanged','R1 = 10110110; Memory[A] becomes 0','R1 = A; Memory[A] is unchanged','R1 = 01001001; Memory[A] is unchanged'],'Data transfer copies the value without changing it.','Ch12 slide 21'],
+['p13',1,'Use this data for the addressing-mode set:\nAddress field A = 400, R1 = 600, Memory[400] = 700.\nUsing IMMEDIATE addressing, what is the operand?',['400','700','600','500'],'Immediate: Operand = A = 400.','Ch13 slide 4'],
+['p13',1,'A = 400, Memory[400] = 700, Memory[700] = 500.\nUsing DIRECT addressing, what is the operand?',['700','400','500','1100'],'EA = A = 400. Operand = Memory[400] = 700.','Ch13 slide 5'],
+['p13',1,'A = 400, Memory[400] = 700, Memory[700] = 500.\nUsing INDIRECT addressing, what are the EA and the operand?',['EA = 700, operand = 500','EA = 400, operand = 700','EA = 500, operand = 700','EA = 700, operand = 700'],'EA = Memory[400] = 700. Operand = Memory[700] = 500.','Ch13 slide 6'],
+['p13',1,'R1 = 600, Memory[600] = 900.\nUsing REGISTER addressing on R1, what is the operand?',['600','900','1000','R1'],'Register: Operand = (R1) = 600.','Ch13 slide 7'],
+['p13',1,'R1 = 600, Memory[600] = 900.\nUsing REGISTER INDIRECT addressing on R1, what is the operand?',['900','600','1500','400'],'EA = (R1) = 600. Operand = Memory[600] = 900.','Ch13 slide 8'],
+['p13',1,'A = 400, R1 = 600, Memory[1000] = 300.\nUsing DISPLACEMENT addressing with R1, what are the EA and the operand?',['EA = 1000, operand = 300','EA = 400, operand = 700','EA = 600, operand = 900','EA = 1000, operand = 1000'],'EA = (R1) + A = 600 + 400 = 1000. Operand = Memory[1000] = 300.','Ch13 slide 9'],
+['p13',1,'A = 400, PC = 1000, Memory[1400] = 850.\nUsing RELATIVE (PC-relative) addressing, what is the operand?',['850','1400','400','300'],'EA = (PC) + A = 1400. Operand = Memory[1400] = 850.','Ch13 slide 10'],
+['p13',0,'Two-level (multilevel) indirect: A = 100, Memory[100] = 200, Memory[200] = 300, Memory[300] = 42.\nWhat is the operand, and how many memory reads are needed to get it?',['42, with 3 memory reads','300, with 2 memory reads','42, with 2 memory reads','200, with 1 memory read'],'Read 100 → 200, read 200 → 300 (EA), read 300 → 42. Multilevel indirection costs 3 or more reads.','Ch13 slide 6'],
+['p13',1,'A PC-relative branch has an offset field 11110100 (8-bit two\'s complement). PC = 300.\nWhat is the target address?',['288','312','544','56'],'11110100 = −12. EA = 300 − 12 = 288.','Ch13 slide 10'],
+['p13',0,'A PC-relative offset is an 8-bit two\'s complement field and PC = 500.\nWhat range of targets can be reached?',['372 to 627','500 to 755','244 to 755','373 to 628'],'Offset range −128 to +127 → 500 − 128 = 372 to 500 + 127 = 627.','Ch13 slides 4, 10'],
+['p13',1,'A segment starts at 5000 (held in the base register). The instruction offset is 250.\nWhat is the EA?',['5250','4750','250','5000'],'Base-register: EA = (R) + A = 5000 + 250.','Ch13 slide 11'],
+['p13',1,'An array starts at A = 1000 with 8 bytes per element.\nWhat value must the index register hold to access element 5, and what is the EA?',['R = 40, EA = 1040','R = 5, EA = 1005','R = 40, EA = 1008','R = 8, EA = 1008'],'Displacement = 5 × 8 = 40. EA = 1000 + 40 = 1040.','Ch13 slide 12'],
+['p13',0,'Autoindexing with DECREMENT: A = 300, R = 20, step 4.\nWhat is the EA of this access and the next one?',['320, then 316','320, then 324','300, then 296','316, then 312'],'Now: 300 + 20 = 320. R = 20 − 4 = 16. Next: 300 + 16 = 316.','Ch13 slide 13'],
+['p13',0,'Autoindexing: A = 200, R2 = 0, step 4. How many accesses until the CPU reaches address 220?',['6 (the 6th access)','5 (the 5th access)','20','4'],'EAs: 200, 204, 208, 212, 216, 220 → 6th access.','Ch13 slide 13'],
+['p13',1,'A = 50, R = 6. Memory[50] = 120, Memory[56] = 300.\nWhat are the postindexed and preindexed EAs?',['Post = 126, Pre = 300','Post = 300, Pre = 126','Post = 56, Pre = 120','Post = 126, Pre = 56'],'Post: Memory[50] + 6 = 126. Pre: Memory[50 + 6] = Memory[56] = 300.','Ch13 slide 13'],
+['p13',0,'SP = 1000 and holds the address of the top of the stack. Memory[1000] = 7.\nWhat is the EA of the top operand, and what is its value?',['EA = 1000, value = 7','EA = 7, value = 1000','EA = 1001, value = 7','EA = SP, value = 0'],'Stack addressing: EA = (SP). Memory stack references use register indirect addressing.','Ch13 slide 14'],
+['p13',1,'A 32-bit instruction has an 8-bit opcode and two 5-bit register fields. The rest is an immediate field in two\'s complement.\nHow many immediate bits are there, and what is their range?',['14 bits: −8192 to +8191','14 bits: 0 to 16383','16 bits: −32768 to +32767','12 bits: −2048 to +2047'],'32 − 8 − 5 − 5 = 14. Range −2^13 to 2^13 − 1.','Ch13 slides 4, 17'],
+['p13',1,'A 32-bit instruction has a 6-bit opcode, a 2-bit mode field and one address field.\nHow many addressing modes can be selected, and how many locations can be addressed directly?',['4 modes; 2^24 locations','2 modes; 2^26 locations','4 modes; 2^26 locations','6 modes; 2^24 locations'],'2-bit mode → 4 modes. Address bits = 32 − 6 − 2 = 24.','Ch13 slide 17'],
+['p13',0,'An ISA must explicitly select one of 7 addressing modes. How many mode bits are needed?',['3','7','2','4'],'2^2 = 4 is too few; 2^3 = 8 ≥ 7.','Ch13 slide 17'],
+['p13',0,'An instruction set has 120 different operations. What is the minimum opcode length?',['7 bits','6 bits','8 bits','120 bits'],'2^6 = 64 < 120 ≤ 128 = 2^7.','Ch13 slide 17'],
+['p13',0,'A memory has 1M (2^20) words and is word-addressed. How many bits does a direct address field need?',['20','10','32','1M'],'2^20 addressable units → 20 bits.','Ch13 slide 17'],
+['p13',0,'Memory transfers are 32 bits wide. Which instruction length fits the rule that one should be a whole-number multiple of the other?',['16 bits','24 bits','20 bits','12 bits'],'32 = 2 × 16. 24, 20 and 12 do not divide 32 evenly.','Ch13 slide 16'],
+['p13',0,'In a variable-length instruction set, the longest instruction is 6 bytes.\nHow many bytes should the processor fetch at minimum?',['6 bytes','1 byte','3 bytes','12 bytes'],'It does not know the next length, so it fetches at least as many bytes as the longest possible instruction.','Ch13 slide 18'],
+['p13',0,'Machine code for N = I + J + K uses 4-bit opcodes: 0010 0010 0000 0001 is LDA I and 0011 0010 0000 0100 is STA N.\nWhat is the opcode of ADD, given 0001 0010 0000 0010 is ADD J?',['0001','0010','0011','0100'],'The first 4 bits are the opcode: LDA = 0010, ADD = 0001, STA = 0011. The rest is the address.','Ch13 slide 19'],
+['p13',0,'Rank these modes from FEWEST to MOST memory references to get the operand: indirect, register, direct.',['Register (0) → direct (1) → indirect (2)','Direct → register → indirect','Indirect → direct → register','Register → indirect → direct'],'Register needs none, direct needs one, indirect needs two.','Ch13 slides 5–7'],
+];
+const ALL=Q.map((r,i)=>({i,s:r[0],lk:!!r[1],q:r[2],c:r[3][0],o:shuffle(r[3].slice()),e:r[4],p:r[5]}));
+function shuffle(a){for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
+const esc=t=>String(t).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+let cur='c12',mode='practice',starOnly=false;
+const ans={},marked={c12:false,p12:false,c13:false,p13:false};
+try{const t=localStorage.getItem('cecs-tab');if(S.some(s=>s.id===t))cur=t}catch(e){}
+const L='ABCD';
+const tabs=document.getElementById('tabs'),main=document.getElementById('main'),ledger=document.getElementById('ledger');
+function list(s){return ALL.filter(x=>x.s===s&&(!starOnly||x.lk))}
+function shown(x){return mode==='practice'?ans[x.i]!=null:marked[x.s]}
+function renderTabs(){tabs.innerHTML=S.map(s=>`<button class="tab" role="tab" aria-selected="${s.id===cur}" data-t="${s.id}">${s.name} · ${ALL.filter(x=>x.s===s.id).length}</button>`).join('')}
+function renderLedger(){
+  let tc=0,ta=0,tn=0;
+  const cells=S.map(s=>{const qs=ALL.filter(x=>x.s===s.id);const a=qs.filter(x=>ans[x.i]!=null&&shown(x));const c=a.filter(x=>ans[x.i]===x.c).length;tc+=c;ta+=a.length;tn+=qs.length;return `<div class="led"><b>${c}/${a.length}</b><span>${s.name} · ${qs.filter(x=>ans[x.i]!=null).length} of ${qs.length} answered</span></div>`});
+  const pct=ta?Math.round(tc/ta*100):0;
+  ledger.innerHTML=cells.join('')+`<div class="led tot"><b>${ta?pct+'%':'—'}</b><span>Overall · ${tc} correct of ${ta} marked</span></div>`;
+}
+function renderMain(){
+  const s=S.find(x=>x.id===cur),qs=list(cur);
+  let h=`<h2 style="font-size:clamp(24px,3.4vw,32px);margin-bottom:6px">${s.full}</h2><p class="intro">${s.intro} ${mode==='exam'?'Exam mode: answers are hidden until you press "Mark section".':'Practice mode: each answer is marked as soon as you choose it.'}</p>`;
+  if(!qs.length)h+='<p class="empty">No questions match this filter.</p>';
+  h+=qs.map((x,n)=>{
+    const sh=shown(x),a=ans[x.i];
+    const opts=x.o.map((o,k)=>{let cl='opt';if(sh){if(o===x.c)cl+=' right';else if(o===a)cl+=' wrong'}else if(o===a)cl+=' sel';return `<button class="${cl}" data-q="${x.i}" data-o="${k}" ${sh?'disabled':''}><span class="l">${L[k]}</span><span>${esc(o)}</span></button>`}).join('');
+    let ex='';if(sh){const ok=a===x.c;ex=`<div class="ex ${a==null?'':ok?'ok':'no'}"><b>${a==null?'Not answered':ok?'Correct':'Not quite'}</b>${esc(x.e)}<div class="src">${esc(x.p)}</div></div>`}
+    return `<article class="q${x.lk?' likely':''}"><div class="qh"><span class="qn">Q${n+1}</span>${x.lk?'<span class="tag lk">★ Likely</span>':''}<span class="tag">${esc(x.p)}</span></div><p class="qt">${esc(x.q)}</p><div class="opts">${opts}</div>${ex}</article>`}).join('');
+  if(qs.length){
+    const c=qs.filter(x=>ans[x.i]===x.c).length,a=qs.filter(x=>ans[x.i]!=null).length;
+    h+=`<div class="end">${mode==='exam'&&!marked[cur]?`<span>${a} of ${qs.length} answered</span><button class="big" id="markBtn">Mark section</button>`:`<span class="result">${c} / ${qs.length} correct${a<qs.length?` · ${qs.length-a} unanswered`:''}</span><button class="chip" id="wrongBtn">Retry wrong ones</button>`}</div>`;
+  }
+  main.innerHTML=h;
+}
+function all(){renderTabs();renderLedger();renderMain()}
+tabs.addEventListener('click',e=>{const b=e.target.closest('[data-t]');if(!b)return;cur=b.dataset.t;try{localStorage.setItem('cecs-tab',cur)}catch(_){ }all();window.scrollTo({top:document.querySelector('.bar').offsetTop})});
+main.addEventListener('click',e=>{
+  const b=e.target.closest('.opt');
+  if(b&&!b.disabled){const x=ALL[+b.dataset.q];ans[x.i]=x.o[+b.dataset.o];const y=window.scrollY;all();window.scrollTo(0,y);return}
+  if(e.target.id==='markBtn'){marked[cur]=true;all();return}
+  if(e.target.id==='wrongBtn'){list(cur).forEach(x=>{if(ans[x.i]!==x.c){delete ans[x.i];x.o=shuffle(x.o)}});marked[cur]=false;all()}
+});
+function setMode(m){mode=m;document.getElementById('mPractice').setAttribute('aria-pressed',m==='practice');document.getElementById('mExam').setAttribute('aria-pressed',m==='exam');all()}
+document.getElementById('mPractice').onclick=()=>setMode('practice');
+document.getElementById('mExam').onclick=()=>setMode('exam');
+document.getElementById('fStar').onclick=e=>{starOnly=!starOnly;e.currentTarget.setAttribute('aria-pressed',starOnly);all()};
+document.getElementById('reset').onclick=()=>{ALL.filter(x=>x.s===cur).forEach(x=>{delete ans[x.i];x.o=shuffle(x.o)});marked[cur]=false;all()};
+all();
+}
+</script>
+</body>
+</html>
